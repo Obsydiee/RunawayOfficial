@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Run Away Hub V3 — by Zasking</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080810;
+    --bg2: #0e0e1a;
+    --bg3: #13131f;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --border: rgba(108,99,255,0.18);
+    --glow: rgba(108,99,255,0.35);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ─── GRID BG ─── */
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(108,99,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(108,99,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── ORBS ─── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+    z-index: 0;
+    animation: drift 12s ease-in-out infinite;
+  }
+  .orb-1 { width: 500px; height: 500px; background: rgba(108,99,255,0.12); top: -200px; right: -100px; animation-delay: 0s; }
+  .orb-2 { width: 400px; height: 400px; background: rgba(255,101,132,0.08); bottom: 10%; left: -150px; animation-delay: -5s; }
+  .orb-3 { width: 300px; height: 300px; background: rgba(67,233,123,0.07); top: 40%; right: 10%; animation-delay: -8s; }
+
+  @keyframes drift {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 0 5%;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(20px);
+    background: rgba(8,8,16,0.7);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.05em;
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-cta {
+    background: var(--accent);
+    color: #fff !important;
+    padding: 0.45rem 1.1rem;
+    border-radius: 6px;
+    font-size: 0.8rem !important;
+    transition: opacity 0.2s, transform 0.2s !important;
+  }
+  .nav-cta:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  /* ─── SECTIONS ─── */
+  section { position: relative; z-index: 1; }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 100px 5% 60px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 100px;
+    padding: 0.4rem 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s ease both;
+  }
+  .badge-dot {
+    width: 7px; height: 7px;
+    background: var(--accent3);
+    border-radius: 50%;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+  .hero h1 .line1 { display: block; color: var(--text); }
+  .hero h1 .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    max-width: 540px;
+    margin: 1.8rem auto 0;
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.7;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 0.8s ease 0.3s both;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--accent);
+    color: #fff;
+    padding: 0.85rem 2rem;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 30px rgba(108,99,255,0.35);
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 50px rgba(108,99,255,0.55);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: transparent;
+    color: var(--text);
+    padding: 0.85rem 2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
+  }
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.08);
+    transform: translateY(-3px);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 4rem;
+    justify-content: center;
+    animation: fadeUp 0.8s ease 0.4s both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.2rem;
+  }
+
+  /* ─── SCROLL INDICATOR ─── */
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    animation: fadeUp 1s ease 1s both;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+  @keyframes scrollLine {
+    0%, 100% { transform: scaleY(1); opacity: 1; }
+    50% { transform: scaleY(0.5); opacity: 0.4; }
+  }
+
+  /* ─── WHAT IS SECTION ─── */
+  .what-is {
+    padding: 120px 5%;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .desc-text {
+    font-size: 1rem;
+    color: var(--muted);
+    line-height: 1.85;
+  }
+  .desc-text p + p { margin-top: 1rem; }
+  .desc-text strong { color: var(--text); }
+
+  /* ─── FEATURE CARD GRID ─── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .feat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .feat-card:hover {
+    border-color: rgba(108,99,255,0.45);
+    transform: translateY(-3px);
+  }
+  .feat-icon {
+    font-size: 1.6rem;
+    margin-bottom: 0.7rem;
+  }
+  .feat-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.35rem;
+  }
+  .feat-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ─── METHODS SECTION ─── */
+  .methods {
+    padding: 120px 5%;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .methods-inner { max-width: 1100px; margin: 0 auto; }
+
+  .methods-header { text-align: center; margin-bottom: 4rem; }
+
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.6rem 1.4rem;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: 'Syne', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: rgba(108,99,255,0.4); }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .methods-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+  }
+
+  .method-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.8rem 1.4rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .method-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .method-card:hover { transform: translateY(-5px); }
+
+  .method-card.run::before { background: radial-gradient(circle at 50% 0%, rgba(108,99,255,0.1), transparent 70%); }
+  .method-card.run:hover { border-color: var(--accent); }
+  .method-card.run:hover::before { opacity: 1; }
+
+  .method-card.chase::before { background: radial-gradient(circle at 50% 0%, rgba(255,101,132,0.1), transparent 70%); }
+  .method-card.chase:hover { border-color: var(--accent2); }
+  .method-card.chase:hover::before { opacity: 1; }
+
+  .method-emoji { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+  .method-name {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .method-type {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 100px;
+    margin-bottom: 0.8rem;
+  }
+  .type-run { background: rgba(108,99,255,0.15); color: var(--accent); }
+  .type-chase { background: rgba(255,101,132,0.15); color: var(--accent2); }
+
+  .method-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ─── HOW TO USE ─── */
+  .how-to {
+    padding: 120px 5%;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .how-to-header { text-align: center; margin-bottom: 4rem; }
+
+  .steps { display: flex; flex-direction: column; gap: 1px; position: relative; }
+  .steps::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    top: 28px;
+    bottom: 28px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2), transparent);
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+    padding: 1.5rem 0;
+    animation: fadeLeft 0.6s ease both;
+  }
+
+  .step-num {
+    width: 56px;
+    height: 56px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-body { padding-top: 0.8rem; }
+  .step-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+  .step-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .code-block {
+    margin-top: 0.8rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent3);
+    word-break: break-all;
+    position: relative;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: rgba(108,99,255,0.2);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 5px;
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-family: 'Space Mono', monospace;
+    padding: 0.25rem 0.6rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .copy-btn:hover { background: rgba(108,99,255,0.35); }
+  .copy-btn.copied { color: var(--accent3); border-color: rgba(67,233,123,0.4); background: rgba(67,233,123,0.1); }
+
+  /* ─── TIPS SECTION ─── */
+  .tips {
+    padding: 120px 5%;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .tips-inner { max-width: 1100px; margin: 0 auto; }
+  .tips-header { text-align: center; margin-bottom: 4rem; }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .tip-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 2rem;
+    transition: all 0.25s;
+  }
+  .tip-card:hover {
+    border-color: rgba(108,99,255,0.4);
+    transform: translateY(-4px);
+  }
+  .tip-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+  .tip-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.6rem;
+  }
+  .tip-combo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.8rem;
+  }
+  .pill {
+    background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.2);
+    border-radius: 100px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.72rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .pill.red {
+    background: rgba(255,101,132,0.12);
+    border-color: rgba(255,101,132,0.2);
+    color: var(--accent2);
+  }
+  .pill.green {
+    background: rgba(67,233,123,0.12);
+    border-color: rgba(67,233,123,0.2);
+    color: var(--accent3);
+  }
+
+  /* ─── FAQ ─── */
+  .faq {
+    padding: 120px 5%;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .faq-header { text-align: center; margin-bottom: 4rem; }
+
+  .faq-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.8rem;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .faq-item:hover { border-color: rgba(108,99,255,0.35); }
+  .faq-item.open { border-color: rgba(108,99,255,0.45); }
+
+  .faq-q {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 1.4rem;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--text);
+    background: var(--bg2);
+    user-select: none;
+  }
+  .faq-arrow {
+    font-size: 1rem;
+    color: var(--accent);
+    transition: transform 0.25s;
+    flex-shrink: 0;
+    margin-left: 1rem;
+  }
+  .faq-item.open .faq-arrow { transform: rotate(45deg); }
+
+  .faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.75;
+    padding: 0 1.4rem;
+    background: var(--bg3);
+  }
+  .faq-item.open .faq-a {
+    max-height: 300px;
+    padding: 1.2rem 1.4rem;
+  }
+
+  /* ─── DOWNLOAD ─── */
+  .download {
+    padding: 120px 5%;
+    text-align: center;
+  }
+  .download-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .download-inner::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%; transform: translateX(-50%);
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(108,99,255,0.15), transparent 70%);
+    pointer-events: none;
+  }
+
+  .download-inner .section-label { margin-bottom: 1.2rem; }
+  .download-inner .section-title { font-size: 2.2rem; margin-bottom: 1rem; }
+  .download-inner .desc-text { max-width: 460px; margin: 0 auto 2rem; }
+
+  .version-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(67,233,123,0.12);
+    border: 1px solid rgba(67,233,123,0.25);
+    border-radius: 100px;
+    padding: 0.35rem 0.9rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent3);
+    margin-bottom: 1.5rem;
+    display: block;
+    width: fit-content;
+    margin: 0 auto 2rem;
+  }
+
+  .script-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: left;
+    margin: 1.5rem 0 2rem;
+    position: relative;
+  }
+  .script-box-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+  .script-code {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent3);
+    line-height: 1.6;
+    word-break: break-all;
+    padding-right: 3rem;
+  }
+
+  .big-copy-btn {
+    position: absolute;
+    bottom: 1rem;
+    right: 1rem;
+    background: var(--accent);
+    border: none;
+    border-radius: 7px;
+    color: #fff;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .big-copy-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+  .big-copy-btn.copied { background: var(--accent3); color: #000; }
+
+  .download-note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .download-note a { color: var(--accent); text-decoration: none; }
+  .download-note a:hover { text-decoration: underline; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 3rem 5%;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+  .footer-left {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .footer-left span { color: var(--accent); }
+  .footer-right {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .footer-right a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-right a:hover { color: var(--text); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translateX(-16px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .two-col { grid-template-columns: 1fr; gap: 2.5rem; }
+    .methods-grid { grid-template-columns: repeat(2, 1fr); }
+    .tips-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 600px) {
+    .methods-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+    .card-grid { grid-template-columns: 1fr; }
+    .download-inner { padding: 2.5rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">RUN<span>AWAY</span>HUB</div>
+  <div class="nav-links">
+    <a href="#what-is">About</a>
+    <a href="#methods">Methods</a>
+    <a href="#how-to">How To Use</a>
+    <a href="#faq">FAQ</a>
+    <a href="#download" class="nav-cta">Get Script</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    Roblox LocalScript • V3 Ultimate Edition
+  </div>
+  <h1>
+    <span class="line1">RUN AWAY</span>
+    <span class="line2">HUB V3</span>
+  </h1>
+  <p class="hero-sub">
+    The funniest Roblox script you'll ever use. Auto-escape from enemies, hunt them down,
+    and leave everyone completely baffled — all from a clean Rayfield GUI.
+  </p>
+  <div class="hero-btns">
+    <a href="#download" class="btn-primary">
+      <span>⬇</span> Get the Script
+    </a>
+    <a href="#what-is" class="btn-secondary">
+      <span>📖</span> Read the Docs
+    </a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">4<span>x</span></div>
+      <div class="stat-label">Run Methods</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3<span>x</span></div>
+      <div class="stat-label">Chase Methods</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">V<span>3</span></div>
+      <div class="stat-label">Version</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">0<span>$</span></div>
+      <div class="stat-label">Cost</div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- WHAT IS -->
+<section class="what-is" id="what-is">
+  <div class="two-col reveal">
+    <div>
+      <p class="section-label">// what is this</p>
+      <h2 class="section-title">A Script That Makes You Run For Your Life 😂</h2>
+      <div class="desc-text">
+        <p>
+          <strong>Run Away Hub</strong> is a Roblox LocalScript built purely for laughs and chaos.
+          It gives your character two hilarious automated behaviors — automatically
+          <strong>fleeing from nearby players</strong> or <strong>hunting them down</strong>
+          like a maniac, depending on which mode you flip on.
+        </p>
+        <p>
+          But it's not just a simple move-away script. It's packed with smart systems:
+          velocity-based movement prediction, wall detection with parkour, team awareness
+          so your healer can actually reach you, and multiple AI-style methods that
+          make your character feel genuinely unpredictable.
+        </p>
+        <p>
+          Built with a native <strong>Rayfield UI</strong> so everything is configurable
+          without touching a single line of code. Toggle things on and off, adjust sliders,
+          switch methods — all in-game.
+        </p>
+      </div>
+    </div>
+    <div class="card-grid">
+      <div class="feat-card">
+        <div class="feat-icon">🏃</div>
+        <div class="feat-title">Auto Run Away</div>
+        <div class="feat-desc">Detects nearby enemies in a configurable radius and automatically escapes.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">😈</div>
+        <div class="feat-title">Chase Mode</div>
+        <div class="feat-desc">Flips the script. Now YOU are the predator hunting down the nearest enemy.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🧱</div>
+        <div class="feat-title">Wall Detection</div>
+        <div class="feat-desc">Dual-raycast system. Jumps short walls, reroutes around tall ones. Never gets stuck.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🤝</div>
+        <div class="feat-title">Team Check</div>
+        <div class="feat-desc">Ignores teammates. Your healer can approach without triggering the escape system.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🕺</div>
+        <div class="feat-title">Juke Mode</div>
+        <div class="feat-desc">Real 90° sidesteps that alternate sides — actually fools people chasing you.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔄</div>
+        <div class="feat-title">Auto Refresh</div>
+        <div class="feat-desc">Automatically re-initializes on death, respawn, or team change. No re-execute needed.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHODS -->
+<section class="methods" id="methods">
+  <div class="methods-inner">
+    <div class="methods-header reveal">
+      <p class="section-label">// movement methods</p>
+      <h2 class="section-title">Pick Your Playstyle</h2>
+      <p style="color: var(--muted); max-width: 480px; margin: 0.8rem auto 0; line-height: 1.7;">
+        Seven distinct movement strategies — four for escaping, three for hunting.
+        Each uses a different algorithm under the hood.
+      </p>
+    </div>
+
+    <div class="tabs reveal">
+      <button class="tab-btn active" onclick="switchTab('run', this)">🏃 Run Away Methods</button>
+      <button class="tab-btn" onclick="switchTab('chase', this)">😈 Chase Methods</button>
+    </div>
+
+    <div id="tab-run" class="tab-content active">
+      <div class="methods-grid reveal">
+        <div class="method-card run">
+          <span class="method-emoji">🏃</span>
+          <div class="method-name">Classic</div>
+          <span class="method-type type-run">RUN AWAY</span>
+          <p class="method-desc">Standard zigzag escape. Balanced and reliable. Good baseline for any situation.</p>
+        </div>
+        <div class="method-card run">
+          <span class="method-emoji">🐍</span>
+          <div class="method-name">Snake</div>
+          <span class="method-type type-run">RUN AWAY</span>
+          <p class="method-desc">Overlapping sine wave + random noise creates sharp, completely unpredictable zigzags. Adjustable agility slider.</p>
+        </div>
+        <div class="method-card run">
+          <span class="method-emoji">🚀</span>
+          <div class="method-name">Rocket</div>
+          <span class="method-type type-run">RUN AWAY</span>
+          <p class="method-desc">Pure straight-line speed at 1.35× run speed. No zigzag, no bunny hop. Just raw distance.</p>
+        </div>
+        <div class="method-card run">
+          <span class="method-emoji">🦊</span>
+          <div class="method-name">Fox</div>
+          <span class="method-type type-run">RUN AWAY</span>
+          <p class="method-desc">Reads enemy velocity, predicts their future position, escapes away from the prediction. Counters Interceptor chase.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-chase" class="tab-content">
+      <div class="methods-grid reveal" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="method-card chase">
+          <span class="method-emoji">😈</span>
+          <div class="method-name">Direct</div>
+          <span class="method-type type-chase">CHASE</span>
+          <p class="method-desc">Charges straight at the target's current position. Simple, aggressive, terrifying.</p>
+        </div>
+        <div class="method-card chase">
+          <span class="method-emoji">🎯</span>
+          <div class="method-name">Interceptor</div>
+          <span class="method-type type-chase">CHASE</span>
+          <p class="method-desc">Uses target velocity to predict where they'll be. Runs to that future position. They cannot outrun the math.</p>
+        </div>
+        <div class="method-card chase">
+          <span class="method-emoji">🌀</span>
+          <div class="method-name">Flanker</div>
+          <span class="method-type type-chase">CHASE</span>
+          <p class="method-desc">Moves to side and front of target to cut off their escape. Switches flanking side periodically to stay unpredictable.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW TO USE -->
+<section class="how-to" id="how-to">
+  <div class="how-to-header reveal">
+    <p class="section-label">// installation</p>
+    <h2 class="section-title">How To Use</h2>
+  </div>
+
+  <div class="steps">
+    <div class="step reveal" style="animation-delay: 0s">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <div class="step-title">Make sure you have a supported executor</div>
+        <div class="step-desc">
+          You need a Roblox executor that supports LocalScripts and HTTP Requests.
+          Works with Delta, Synapse X, KRNL, Fluxus, and most modern executors.
+          Make sure <strong style="color: var(--text);">HTTP Requests are enabled</strong> in your executor settings —
+          this is required for loading the Rayfield UI library.
+        </div>
+      </div>
+    </div>
+
+    <div class="step reveal" style="animation-delay: 0.1s">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <div class="step-title">Join your Roblox game</div>
+        <div class="step-desc">
+          Launch Roblox and join any game you want to use the script in.
+          The script works in any game with standard Humanoid-based characters.
+          Games with Teams enabled will get full benefit of the Team Check feature.
+        </div>
+      </div>
+    </div>
+
+    <div class="step reveal" style="animation-delay: 0.2s">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <div class="step-title">Attach your executor and paste the script</div>
+        <div class="step-desc">
+          Open your executor, attach it to Roblox, then paste the Run Away Hub V3 script
+          into the script box. You can copy the full script from the section below.
+        </div>
+        <div class="code-block">
+          -- Paste the full Run Away Hub V3 script here
+          <button class="copy-btn" onclick="copySnippet(this, '-- Paste the full Run Away Hub V3 script here')">copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step reveal" style="animation-delay: 0.3s">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <div class="step-title">Press Execute and wait for Rayfield to load</div>
+        <div class="step-desc">
+          Hit Execute. The script will automatically download and initialize the Rayfield UI library.
+          After a brief loading screen, the <strong style="color: var(--text);">🏃 Run Away Hub V3</strong> window
+          will appear on your screen.
+        </div>
+      </div>
+    </div>
+
+    <div class="step reveal" style="animation-delay: 0.4s">
+      <div class="step-num">05</div>
+      <div class="step-body">
+        <div class="step-title">Configure & Toggle ON</div>
+        <div class="step-desc">
+          Use the GUI to set your preferred method, radius, speed, and toggle features.
+          When ready, flip the <strong style="color: var(--text);">🏃 Run Away</strong> or
+          <strong style="color: var(--text);">😈 Chase Mode</strong> toggle to start.
+          Both modes cannot be active simultaneously — enabling one auto-disables the other.
+        </div>
+      </div>
+    </div>
+
+    <div class="step reveal" style="animation-delay: 0.5s">
+      <div class="step-num">✓</div>
+      <div class="step-body">
+        <div class="step-title" style="color: var(--accent3);">You're done!</div>
+        <div class="step-desc">
+          The script auto-refreshes on death, respawn, or team change — no need to re-execute.
+          All settings persist for the current session. Enjoy the chaos! 😂
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section class="tips" id="tips">
+  <div class="tips-inner">
+    <div class="tips-header reveal">
+      <p class="section-label">// meta guide</p>
+      <h2 class="section-title">Best Combos & Strategies</h2>
+    </div>
+
+    <div class="tips-grid">
+      <div class="tip-card reveal">
+        <span class="tip-tag">🏃 Escape Build</span>
+        <div class="tip-title">General Purpose Escape</div>
+        <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.65;">
+          Balanced combo for any game. Zigzag and jukes make you unpredictable, 
+          bunny hop makes you harder to aim at.
+        </p>
+        <div class="tip-combo">
+          <span class="pill">🏃 Classic</span>
+          <span class="pill">🐰 Bunny Hop</span>
+          <span class="pill">🕺 Juke ON</span>
+        </div>
+      </div>
+
+      <div class="tip-card reveal">
+        <span class="tip-tag">🦊 Counter Build</span>
+        <div class="tip-title">Anti-Smart-Chaser</div>
+        <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.65;">
+          If someone is using Interceptor to predict your moves, Fox counters it
+          by predicting their prediction and escaping away from it.
+        </p>
+        <div class="tip-combo">
+          <span class="pill">🦊 Fox</span>
+          <span class="pill">🕺 Juke ON</span>
+          <span class="pill green">🧱 Wall ON</span>
+        </div>
+      </div>
+
+      <div class="tip-card reveal">
+        <span class="tip-tag">🚀 Speed Build</span>
+        <div class="tip-title">Pure Distance</div>
+        <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.65;">
+          When you need to get as far as possible as fast as possible.
+          Rocket disables bunny hop automatically to keep momentum clean.
+        </p>
+        <div class="tip-combo">
+          <span class="pill">🚀 Rocket</span>
+          <span class="pill green">🧱 Wall ON</span>
+          <span class="pill">Speed: 85+</span>
+        </div>
+      </div>
+
+      <div class="tip-card reveal">
+        <span class="tip-tag">🎯 Chase Build</span>
+        <div class="tip-title">Catching Straight Runners</div>
+        <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.65;">
+          Target running in a straight line? Interceptor will beat them to
+          their own destination. They literally cannot outrun the math.
+        </p>
+        <div class="tip-combo">
+          <span class="pill red">🎯 Interceptor</span>
+          <span class="pill red">Speed: 75+</span>
+        </div>
+      </div>
+
+      <div class="tip-card reveal">
+        <span class="tip-tag">🌀 Trap Build</span>
+        <div class="tip-title">Cornering Someone</div>
+        <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.65;">
+          Flanker + Wall Detection is evil. It cuts off escape routes and
+          wall detection ensures you don't get blocked trying to flank.
+        </p>
+        <div class="tip-combo">
+          <span class="pill red">🌀 Flanker</span>
+          <span class="pill green">🧱 Wall ON</span>
+          <span class="pill red">Speed: 70+</span>
+        </div>
+      </div>
+
+      <div class="tip-card reveal">
+        <span class="tip-tag">🤝 Friendly Play</span>
+        <div class="tip-title">Safe Heal Mode</div>
+        <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.65;">
+          Getting healed by a teammate? Make sure Team Check is ON so you
+          don't sprint away from your healer and embarrass yourself. Again. 😂
+        </p>
+        <div class="tip-combo">
+          <span class="pill green">🤝 Team Check ON</span>
+          <span class="pill green">Ignore Ally ON</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="faq-header reveal">
+    <p class="section-label">// common questions</p>
+    <h2 class="section-title">FAQ</h2>
+  </div>
+
+  <div class="reveal">
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">GUI didn't appear after executing <span class="faq-arrow">+</span></div>
+      <div class="faq-a">Make sure HTTP Requests are enabled in your executor settings. The script loads the Rayfield UI library via game:HttpGet() from an external URL. Without HTTP access, the library can't load and the GUI won't appear.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Script breaks after switching teams or dying <span class="faq-arrow">+</span></div>
+      <div class="faq-a">This was fixed in V3. The script now listens to CharacterAdded and automatically refreshes all character references (humanoid, rootPart, panic label, raycast filter) every time your character respawns. If it still breaks, try re-executing once.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Bunny Hop isn't working <span class="faq-arrow">+</span></div>
+      <div class="faq-a">The old V1/V2 bug was caused by using humanoid.Jump = true which is unreliable. V3 uses humanoid:ChangeState(Enum.HumanoidStateType.Jumping) which is much more consistent. Also note: Bunny Hop is automatically disabled when using Rocket method to preserve straight-line momentum.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Juke Mode doesn't seem to work <span class="faq-arrow">+</span></div>
+      <div class="faq-a">The old juke incorrectly ran toward the enemy as a "fake" — which fooled nobody. V3's juke performs a real 90° sidestep left or right, alternating sides each time. Lower the Juke Cooldown slider to make it trigger more frequently for maximum chaos.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Can I use Run Away and Chase at the same time? <span class="faq-arrow">+</span></div>
+      <div class="faq-a">No — they're intentionally mutually exclusive since they conflict fundamentally. Enabling one automatically disables the other, and a Rayfield notification tells you when this happens.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Fox Run doesn't seem different from Classic <span class="faq-arrow">+</span></div>
+      <div class="faq-a">Fox's behavior is only noticeably different when an enemy is actively moving toward you. If the enemy is standing still, there's no velocity to predict, so it falls back to standard away-direction movement. Try it against someone actively chasing you — especially if they're using Interceptor Chase mode.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Wall Detection makes my character move weirdly <span class="faq-arrow">+</span></div>
+      <div class="faq-a">This usually happens on maps with many small props or decorations. The detection rays are hitting small objects. Try lowering the Wall Detect Range slider to 3–4 studs to make the rays shorter and less likely to hit small clutter.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Chase Mode isn't catching the target <span class="faq-arrow">+</span></div>
+      <div class="faq-a">The Chase Speed needs to exceed the target's Run Speed to actually close the gap. If they're using Rocket method (85+ speed), set Chase Speed to 90+ or switch to Interceptor to predict their path instead of chasing from behind.</div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section class="download" id="download">
+  <div class="download-inner reveal">
+    <p class="section-label">// get the script</p>
+    <div class="version-badge">✦ V3 Ultimate Edition — Latest</div>
+    <h2 class="section-title">Get Run Away Hub</h2>
+    <p class="desc-text">
+      Copy the loadstring below and execute it in your Roblox executor.
+      The script auto-loads Rayfield and initializes everything automatically.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem;">
+      <span style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(67,233,123,0.12);border:1px solid rgba(67,233,123,0.25);border-radius:100px;padding:0.35rem 0.9rem;font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--accent3);">
+        ✦ Open Source — Free Forever
+      </span>
+      <span style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(108,99,255,0.12);border:1px solid rgba(108,99,255,0.25);border-radius:100px;padding:0.35rem 0.9rem;font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--accent);">
+        🔓 No Key System
+      </span>
+      <span style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,101,132,0.1);border:1px solid rgba(255,101,132,0.2);border-radius:100px;padding:0.35rem 0.9rem;font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--accent2);">
+        ❤️ Made by Zasking
+      </span>
+    </div>
+
+    <div class="script-box">
+      <span class="script-box-label">Execute in your Roblox executor:</span>
+      <div class="script-code" id="scriptCode">loadstring(game:HttpGet("https://pastefy.app/JsiXhD6N/raw"))()</div>
+      <button class="big-copy-btn" id="bigCopyBtn" onclick="copyScript()">COPY</button>
+    </div>
+
+    <p class="download-note">
+      Make sure <strong style="color: var(--text);">HTTP Requests</strong> are enabled in your executor. •
+      Works in any game with Humanoid characters. •
+      This script is <strong style="color: var(--accent3);">100% open source</strong> — free to use, share, and modify. •
+      Source on <a href="https://github.com/Obsydiee" target="_blank">GitHub / Obsydiee</a> •
+      Hosted on <a href="https://pastefy.app/JsiXhD6N/raw" target="_blank">Pastefy</a>
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    RUN<span>AWAY</span>HUB — Built with 😂 by <span>Zasking</span>
+  </div>
+  <div class="footer-right">
+    <a href="https://github.com/Obsydiee" target="_blank">GitHub</a>
+    &nbsp;•&nbsp;
+    <a href="#what-is">Docs</a>
+    &nbsp;•&nbsp;
+    <a href="#download">Get Script</a>
+  </div>
+</footer>
+
+<script>
+  // ─── SCROLL REVEAL ───
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        e.target.style.transitionDelay = (i * 0.06) + 's';
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // ─── TABS ───
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ─── FAQ ───
+  function toggleFaq(el) {
+    const isOpen = el.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(f => f.classList.remove('open'));
+    if (!isOpen) el.classList.add('open');
+  }
+
+  // ─── COPY BUTTONS ───
+  function copySnippet(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  function copyScript() {
+    const code = document.getElementById('scriptCode').innerText;
+    const btn = document.getElementById('bigCopyBtn');
+    navigator.clipboard.writeText(code).then(() => {
+      btn.textContent = 'COPIED!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 2500);
+    });
+  }
+
+  // ─── SMOOTH NAV ───
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
